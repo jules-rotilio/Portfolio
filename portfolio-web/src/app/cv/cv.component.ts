@@ -156,7 +156,7 @@ export class CVComponent {
 
   /** Affichés après le bloc Langues. */
   groupsAfterLanguages: SkillGroup[] = [
-    { title: 'Connaissances', icon: 'lightbulb', items: ['REST APIs', 'Flux RSS'], past: ['Jira', 'Trello', 'Figma'] },
+    { title: 'Connaissances', icon: 'lightbulb', items: ['REST APIs', 'Flux RSS', 'Suite MS Office'], past: ['Jira', 'Trello', 'Figma'] },
     { title: 'IA', icon: 'stars', items: ['Claude', 'Copilot'], past: [] }
   ];
 
