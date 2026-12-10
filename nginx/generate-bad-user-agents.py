@@ -25,13 +25,32 @@ MIN_LENGTH = 6
 CHUNK = 3000
 
 # Motifs ajoutés à la main (outils connus, scrapers SEO, crawlers d'IA), ajoutés tels quels à la liste.
-# Pas de curl/wget/python-requests ici, pour ne pas bloquer les tests et sondes de santé.
+# Les bibliothèques HTTP de script (curl, wget, python-requests...) sont bloquées aussi : aucune sonde de santé ne
+# passe par nginx. Pour un test à la main : curl -A "Mozilla/5.0 ..." .
 EXTRA = [
     "sqlmap", "nikto", "masscan", "nmap", "zgrab", "nuclei", "acunetix", "wpscan", "dirbuster", "gobuster",
     "havij", "scrapy", "python-urllib", "libwww-perl",
     "semrush", "ahrefs", "mj12bot", "dotbot", "petalbot", "bytespider", "blexbot", "dataforseo", "megaindex",
     "gptbot", "chatgpt-user", "oai-searchbot", "ccbot", "claudebot", "anthropic-ai", "perplexitybot",
-    "amazonbot", "meta-externalagent",
+    "amazonbot", "meta-externalagent", "ia_archiver",
+    "discordbot", "slackbot", "slack-imgproxy", "twitterbot", "whatsapp/", "telegrambot", "facebookexternalhit",
+    "baiduspider", "yandex", "mastodon/",
+    "curl/", "wget/", "python-requests", "go-http-client", "axios/", "postmanruntime", "java/",
+]
+
+# Systèmes trop anciens pour qu'un vrai navigateur à jour tourne dessus : en pratique, des robots qui se font passer pour
+# des navigateurs. Expressions régulières écrites telles quelles (pas d'échappement), vérifiées elles aussi contre LEGIT.
+EXTRA_REGEX = [
+    r"Windows NT [1-5]\.|Windows NT 6\.[0-3]",  # NT 3.1 à 8.1 (Windows 10 et 11 = NT 10.0)
+    r"Windows (?:95|98|ME|CE|2000|3\.1)\b|\bWin(?:95|98|9x|NT|16|3\.1)\b|Win 9x",
+    r"Windows Phone|Windows Mobile|BlackBerry|Symbian|\bMIDP\b|J2ME",
+    r"\bMSIE (?:[1-9]|10)\.",  # Internet Explorer (IE 11 n'écrit plus MSIE)
+    r"Mac OS X 10[._](?:[0-9]|1[0-3])(?![0-9])",  # jusqu'à 10.13 ; Safari reste figé sur 10_15_7, donc 10.14+ gardé
+    r"Mac_PowerPC|PPC Mac OS|\bSunOS\b|\bIRIX|HP-UX|\bOS/2\b|\bBeOS\b|AmigaOS|\bWebTV",
+    r"\bAndroid [1-5]\.",  # Android 6 gardé : Googlebot mobile annonce Android 6.0.1
+    r"CPU (?:iPhone )?OS (?:[1-9]|1[01])_",  # iOS / iPadOS 11 et moins
+    r"Ubuntu/(?:[4-9]|1[0-7])\.",  # ancien format de Firefox : Ubuntu/10.04
+    r"^node$",  # fetch de Node.js ; "node" seul en sous-chaîne toucherait d'autres User-Agents
 ]
 
 # Mots courants de la liste qui, cherchés comme sous-chaîne, risquent de bloquer des visiteurs ordinaires
@@ -64,20 +83,11 @@ LEGIT = [
     "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
     "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
     "Mozilla/5.0 (compatible; DuckDuckBot-Https/1.1; https://duckduckgo.com/duckduckbot)",
-    "Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)",
-    "Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)",
     "Mozilla/5.0 (compatible; Qwantbot/1.0; +https://help.qwant.com/bot/)",
     "Mozilla/5.0 (compatible; Applebot/0.1; +http://www.apple.com/go/applebot)",
     "Mozilla/5.0 (compatible; Let's Encrypt validation server; +https://www.letsencrypt.org)",
     "Mozilla/5.0 (compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)",
-    "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
-    "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
-    "Slack-ImgProxy (+https://api.slack.com/robots)",
-    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
-    "Twitterbot/1.0",
     "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)",
-    "WhatsApp/2.23.20.0",
-    "TelegramBot (like TwitterBot)",
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Lighthouse",
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:128.0) Gecko/20100101 Thunderbird/128.4.0",
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Thunderbird/128.4.0",
@@ -85,19 +95,16 @@ LEGIT = [
     "Outlook-Android/2.0",
     "Apple-iPhone15C3/2101.100",
     "iOS/18.0 (22A3354) dataaccessd/1.0",
+    "iOS/26.1 (23B85) dataaccessd/1.0",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.2 Safari/605.1.15",
+    "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox One) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edge/44.18363.8131",
     "Mail/3826.100.6 CFNetwork/1568.100.1 Darwin/24.0.0",
     "DAVx5/4.4.4-ose (2024/10/01; dav4jvm; okhttp/4.12.0) Android/14",
     "Android-Mail/1.0",
     "okhttp/4.12.0",
     "Dalvik/2.1.0 (Linux; U; Android 14; Pixel 8 Build/AP2A.240905.003)",
-    "curl/8.5.0",
-    "Wget/1.21.4",
-    "python-requests/2.32.3",
-    "Go-http-client/2.0",
-    "node",
-    "axios/1.7.7",
-    "PostmanRuntime/7.43.0",
-    "Java/17.0.12",
 ]
 
 
@@ -138,8 +145,7 @@ def main():
             continue
         kept[regex.lower()] = regex  # dédoublonnage insensible à la casse
 
-    for entry in EXTRA:
-        regex = to_regex(entry)
+    for entry, regex in [(e, to_regex(e)) for e in EXTRA] + [(r, r) for r in EXTRA_REGEX]:
         compiled = re.compile(regex, re.IGNORECASE)
         hit = next((ua for ua in LEGIT if compiled.search(ua)), None)
         if hit:

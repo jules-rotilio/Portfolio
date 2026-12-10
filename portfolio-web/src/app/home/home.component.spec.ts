@@ -15,10 +15,10 @@ describe('HomeComponent', () => {
     fixture.detectChanges();
   });
 
-  it('mène vers les projets et le contact', () => {
+  it('mène vers les projets, le CV et le contact', () => {
     const links = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.actions a'))
       .map((a) => a.getAttribute('href'));
 
-    expect(links).toEqual(['/projets', '/contact']);
+    expect(links).toEqual(['/projets', '/cv', '/contact']);
   });
 });
