@@ -1,21 +1,23 @@
 <div class="container">
 	<div class="tiles">
 		<section class="tile intro">
-			<p class="eyebrow">Curriculum vitæ</p>
 			<h1>Jules ROTILIO</h1>
 			<p class="intro-lead">
-				Jeune diplômé et professionnel en devenir, je suis passionné par la programmation. J'ai acquis une solide
-				expérience en développement, cybersécurité et réseaux à travers mes études, mes stages, mes alternances et
-				mes nombreux projets personnels.
+				Du code à la production : je développe des applications, puis je les déploie, les supervise et les sécurise.
 			</p>
 			<p>
-				Curieux et polyvalent, je maîtrise des technologies Web, Backend, Bureau et DevOps ainsi que des outils
-				modernes de développement. Je sais aussi utiliser des outils de pentesting et de sécurité pour garantir la
-				sécurité des applications créées et des systèmes utilisés.
+				Avec près de 4 ans d'expérience en développement, en exploitation et en cybersécurité, j'aime repérer ce qui
+				peut être amélioré et le transformer en solution efficace. Mon portfolio en est l'exemple : une application
+				conteneurisée, auto-hébergée et supervisée de bout en bout.
 			</p>
-			<a class="btn btn-lg btn-download" href="CV_Jules_Rotilio.pdf" download>
-				<i class="bi bi-download" aria-hidden="true"></i>Télécharger mon CV
-			</a>
+			<div class="downloads">
+				<a class="btn btn-lg btn-download" href="CV_Jules_Rotilio_DEV.pdf" download>
+					<i class="bi bi-download" aria-hidden="true"></i>CV Développeur
+				</a>
+				<a class="btn btn-lg btn-download" href="CV_Jules_Rotilio_INFRA.pdf" download>
+					<i class="bi bi-download" aria-hidden="true"></i>CV Infrastructure
+				</a>
+			</div>
 		</section>
 
 		<section class="tile schools" aria-labelledby="schools-title">
@@ -70,16 +72,23 @@
 	</div>
 
 	<h2 class="section-title">Compétences</h2>
+	<p class="skills-note muted">En italique : compétences pratiquées par le passé.</p>
+	<ng-template #skillTile let-group>
+		<section class="tile skills">
+			<h3 class="tile-title"><i [class]="'bi bi-' + group.icon" aria-hidden="true"></i>{{ group.title }}</h3>
+			<ul class="chips">
+				@for (item of group.items; track item) {
+					<li>{{ item }}</li>
+				}
+				@for (item of group.past; track item) {
+					<li class="is-past">{{ item }}</li>
+				}
+			</ul>
+		</section>
+	</ng-template>
 	<div class="skill-tiles">
 		@for (group of skillGroups; track group.title) {
-			<section class="tile skills">
-				<h3 class="tile-title"><i [class]="'bi bi-' + group.icon" aria-hidden="true"></i>{{ group.title }}</h3>
-				<ul class="chips">
-					@for (item of group.items; track item) {
-						<li>{{ item }}</li>
-					}
-				</ul>
-			</section>
+			<ng-container *ngTemplateOutlet="skillTile; context: { $implicit: group }" />
 		}
 		<section class="tile skills">
 			<h3 class="tile-title"><i class="bi bi-translate" aria-hidden="true"></i>Langues</h3>
@@ -92,5 +101,8 @@
 				}
 			</dl>
 		</section>
+		@for (group of groupsAfterLanguages; track group.title) {
+			<ng-container *ngTemplateOutlet="skillTile; context: { $implicit: group }" />
+		}
 	</div>
 </div>
